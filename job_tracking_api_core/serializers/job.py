@@ -14,11 +14,22 @@ class JobSerializer(BaseSerializer):
     site = serializers.SlugRelatedField(
         slug_field="public_id",
         queryset=Site.objects.all(),
+        required=False,
+        allow_null=True,
     )
     title = serializers.CharField(max_length=255)
-    description = serializers.CharField(allow_null=True, allow_blank=True)
+    description = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
     workplace = serializers.ChoiceField(choices=Workplace.choices, default=Workplace.REMOTE)
-    posting_url = serializers.URLField()
+    posting_url = serializers.URLField(
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+    posted_on = serializers.DateField(required=False, allow_null=True)
 
     class Meta(BaseSerializer.Meta):
         model = Job
@@ -30,6 +41,7 @@ class JobSerializer(BaseSerializer):
             "description",
             "workplace",
             "posting_url",
+            "posted_on",
         )
 
     def validate_company(self, company):
@@ -39,3 +51,11 @@ class JobSerializer(BaseSerializer):
                 "Company with this public_id does not exist."
             )
         return company
+
+    def validate_site(self, site):
+        request = self.context.get("request")
+        if site is not None and site.owner_id != request.user.id:
+            raise serializers.ValidationError(
+                "Site with this public_id does not exist."
+            )
+        return site
