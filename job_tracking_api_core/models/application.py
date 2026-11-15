@@ -6,6 +6,7 @@ from job_tracking_api_core.models.user import User
 
 class ApplicationStatus(models.TextChoices):
     APPLIED = "applied"
+    SCREENING = "screening", "Screening"
     INITIAL_INTERVIEW = "initial interview", "initial"
     TECHNICAL_INTERVIEW = "technical interview", "technical"
     TECHNICAL_PROJECT = "project interview", "project"
@@ -18,7 +19,13 @@ class ApplicationStatus(models.TextChoices):
 class Application(BaseModel):
     owner = models.ForeignKey(User, related_name="application",on_delete=models.CASCADE)
     job = models.ForeignKey(Job, related_name="application",on_delete=models.PROTECT)
-    site = models.ForeignKey(Site, related_name="application",null=True, on_delete=models.SET_NULL)
-    submitted_on = models.DateTimeField()
+    site = models.ForeignKey(
+        Site,
+        related_name="application",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    submitted_on = models.DateField()
     status = models.CharField(max_length=100, default=ApplicationStatus.APPLIED, choices=ApplicationStatus.choices)
     notes = models.TextField(null=True, blank=True)

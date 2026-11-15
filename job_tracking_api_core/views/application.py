@@ -17,7 +17,7 @@ class ApplicationViewSet(PublicIdLookupMixin, BaseViewSet):
         queryset = super().get_queryset()
         return (
             queryset
-            .filter(job__owner=self.request.user)
+            .filter(owner=self.request.user)
             .select_related('site', 'job')
             .order_by('-submitted_on')
         )

@@ -31,12 +31,13 @@ class Migration(migrations.Migration):
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                ("submitted_on", models.DateTimeField()),
+                ("submitted_on", models.DateField()),
                 (
                     "status",
                     models.CharField(
                         choices=[
                             ("applied", "Applied"),
+                            ("screening", "Screening"),
                             ("initial interview", "initial"),
                             ("technical interview", "technical"),
                             ("project interview", "project"),
@@ -69,6 +70,7 @@ class Migration(migrations.Migration):
                 (
                     "site",
                     models.ForeignKey(
+                        blank=True,
                         null=True,
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="application",
