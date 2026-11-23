@@ -16,7 +16,7 @@ CONTENT_TYPES = {
 
 def cv_upload_path(instance, filename):
     extension = Path(filename).suffix.lower()
-    return f"cvs/{uuid.uuid4().hex}/{extension}"
+    return f"cvs/{uuid.uuid4().hex}/{uuid.uuid4().hex}{extension}"
 
 def _is_docx(upload):
     try:
