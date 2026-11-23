@@ -161,3 +161,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "REDOC_DIST": "https://cdn.jsdelivr.net/npm/redoc@2.1.5",
 }
+
+# Folders
+MEDIA_ROOT = BASE_DIR / "public"
+MEDIA_URL = "/public/"

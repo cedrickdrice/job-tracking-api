@@ -1,8 +1,10 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from job_tracking_api_core.mixins.model import BaseModel
 from job_tracking_api_core.models.site import Site
 from job_tracking_api_core.models.job import Job
 from job_tracking_api_core.models.user import User
+from utils.files import cv_upload_path
 
 class ApplicationStatus(models.TextChoices):
     APPLIED = "applied"
@@ -29,3 +31,8 @@ class Application(BaseModel):
     submitted_on = models.DateField()
     status = models.CharField(max_length=100, default=ApplicationStatus.APPLIED, choices=ApplicationStatus.choices)
     notes = models.TextField(null=True, blank=True)
+    cv = models.FileField(
+        upload_to=cv_upload_path,
+        blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=["pdf", "doc", "docx", "txt"])],
+    )

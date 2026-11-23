@@ -17,7 +17,9 @@ Including another URLconf
 
 # from django.contrib import admin
 from django.urls import path, include
+from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from job_tracking_api import settings
 
 urlpatterns = [
     path("api/", include("job_tracking_api_core.urls")),
