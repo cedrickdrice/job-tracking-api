@@ -4,8 +4,10 @@ import zipfile
 from pathlib import Path
 
 ALLOWED_CV_EXTENSIONS = (".pdf", ".doc", ".docx", ".txt")
+ALLOWED_RECORDING_EXTENSIONS = (".mp4")
 MAX_CV_SIZE = 10 * 1024 * 1024  # 10 MB
-OLE_HEADER = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # legacy .doc
+MAX_RECORDING_SIZE = 500 * 1024 * 1024  # 500 MB
+# OLE_HEADER = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # legacy .doc
 
 CONTENT_TYPES = {
     ".pdf": "application/pdf",
@@ -17,6 +19,10 @@ CONTENT_TYPES = {
 def cv_upload_path(instance, filename):
     extension = Path(filename).suffix.lower()
     return f"cvs/{uuid.uuid4().hex}/{uuid.uuid4().hex}{extension}"
+
+def recordings_upload_path(instance, filename):
+    extension = Path(filename).suffix.lower()
+    return f"recordings/{uuid.uuid4().hex}/{uuid.uuid4().hex}{extension}"
 
 def _is_docx(upload):
     try:
