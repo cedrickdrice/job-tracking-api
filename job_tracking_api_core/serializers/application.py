@@ -30,7 +30,7 @@ class ApplicationSerializer(BaseSerializer):
             "submitted_on",
             "status",
             "notes",
-            "cv"
+            "cv",
         )
 
     def validate_job(self, job):

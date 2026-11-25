@@ -6,6 +6,7 @@ from job_tracking_api_core.models.job import Job
 from job_tracking_api_core.models.user import User
 from utils.files import cv_upload_path
 
+
 class ApplicationStatus(models.TextChoices):
     APPLIED = "applied"
     SCREENING = "screening", "Screening"
