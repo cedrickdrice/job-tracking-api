@@ -112,20 +112,3 @@ class ApplicationViewSet(PublicIdLookupMixin, BaseViewSet):
             filename=f"cv-{application.public_id}{extension}",
             content_type=CONTENT_TYPES.get(extension, "application/octet-stream"),
         )
-
-    @action(detail=True, methods=["get"], url_path="recording", url_name="recording")
-    def download_recording(self, request, public_id=None):
-        application = self.get_object()
-        if not application.recording:
-            raise Http404("The application has no recording.")
-        extension = Path(application.recording.name).suffix.lower()
-        try:
-            file_handle = application.recording.open("rb")
-        except FileNotFoundError:
-            raise Http404("The Recording files is missing.")
-        return FileResponse(
-            file_handle,
-            as_attachment=True,
-            filename=f"recording-{application.public_id}{extension}",
-            content_type=CONTENT_TYPES.get(extension, "application/octet-stream"),
-        )

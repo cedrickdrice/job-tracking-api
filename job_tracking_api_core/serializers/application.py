@@ -4,8 +4,7 @@ from job_tracking_api_core.models import Job, Site
 from job_tracking_api_core.models.application import ApplicationStatus, Application
 from django.utils import timezone
 from pathlib import Path
-from utils.files import MAX_CV_SIZE, ALLOWED_CV_EXTENSIONS, OLE_HEADER, _is_docx, _is_text, MAX_RECORDING_SIZE, \
-    ALLOWED_RECORDING_EXTENSIONS
+from utils.files import MAX_CV_SIZE, ALLOWED_CV_EXTENSIONS, OLE_HEADER, _is_docx, _is_text
 
 
 class ApplicationSerializer(BaseSerializer):
@@ -21,7 +20,6 @@ class ApplicationSerializer(BaseSerializer):
     status = serializers.ChoiceField(choices=ApplicationStatus.choices, default=ApplicationStatus.APPLIED)
     notes = serializers.CharField(required=False)
     cv = serializers.FileField(required=False, write_only=True, allow_empty_file=True)
-    recording = serializers.FileField(required=False, write_only=True, allow_empty_file=True)
 
     class Meta(BaseSerializer.Meta):
         model = Application
@@ -33,8 +31,6 @@ class ApplicationSerializer(BaseSerializer):
             "status",
             "notes",
             "cv",
-            "recording",
-            "has_recording"
         )
 
     def validate_job(self, job):
@@ -84,18 +80,3 @@ class ApplicationSerializer(BaseSerializer):
         if not valid:
             raise serializers.ValidationError(f"The file content does not match a valid {ext} file.")
         return upload
-
-    def validate_recording(self, recording):
-        if recording.size == 0:
-            raise serializers.ValidationError("File is empty.")
-        if recording.size > MAX_RECORDING_SIZE:
-            raise serializers.ValidationError("File is larger than 500 MB.")
-        name = recording.name.lower()
-
-        if not name.endswith(ALLOWED_RECORDING_EXTENSIONS):
-            raise serializers.ValidationError("Only MP4 files are accepted.")
-
-        return recording
-
-    def get_has_recording(self):
-        return bool(self.recording)
