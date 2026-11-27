@@ -6,6 +6,7 @@ from job_tracking_api_core.urls import (
     site,
     job,
     interview,
+    dashboard,
 )
 
 urlpatterns = [
@@ -15,4 +16,5 @@ urlpatterns = [
  path("companies/", include(company.urlpatterns)),
  path("sites/", include(site.urlpatterns)),
  path("interviews/", include(interview.urlpatterns)),
+ path("dashboard/", include(dashboard.urlpatterns)),
 ]
