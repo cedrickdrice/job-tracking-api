@@ -2,7 +2,12 @@ from job_tracking_api_core.mixins.serializer import BaseSerializer
 from rest_framework import serializers
 from job_tracking_api_core.models import Application
 from job_tracking_api_core.models.interview import Interview
-from utils.files import ALLOWED_RECORDING_EXTENSIONS, MAX_RECORDING_SIZE, _is_mp4
+from utils.files import (
+    ALLOWED_RECORDING_EXTENSIONS,
+    MAX_RECORDING_SIZE,
+    _is_mkv,
+    _is_mp4,
+)
 
 
 class InterviewSerializer(BaseSerializer):
@@ -56,11 +61,13 @@ class InterviewSerializer(BaseSerializer):
             raise serializers.ValidationError("File is empty.")
         if recording.size > MAX_RECORDING_SIZE:
             raise serializers.ValidationError("File is larger than 500 MB.")
-        if not recording.name.lower().endswith(ALLOWED_RECORDING_EXTENSIONS):
-            raise serializers.ValidationError("Only MP4 files are accepted.")
-        if not _is_mp4(recording):
+        extension = recording.name.lower().rsplit(".", 1)[-1]
+        if f".{extension}" not in ALLOWED_RECORDING_EXTENSIONS:
+            raise serializers.ValidationError("Only MP4 or Matroska MKV files are accepted.")
+        is_valid = _is_mkv(recording) if extension == "mkv" else _is_mp4(recording)
+        if not is_valid:
             raise serializers.ValidationError(
-                "The file content does not match a valid MP4 file."
+                f"The file content does not match a valid {extension.upper()} file."
             )
         return recording
 

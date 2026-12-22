@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 ALLOWED_CV_EXTENSIONS = (".pdf", ".doc", ".docx", ".txt")
-ALLOWED_RECORDING_EXTENSIONS = (".mp4",)
+ALLOWED_RECORDING_EXTENSIONS = (".mp4", ".mkv")
 MAX_CV_SIZE = 10 * 1024 * 1024  # 10 MB
 MAX_RECORDING_SIZE = 500 * 1024 * 1024  # 500 MB
 OLE_HEADER = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # legacy .doc
@@ -15,7 +15,11 @@ CONTENT_TYPES = {
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ".txt": "text/plain",
     ".mp4": "video/mp4",
+    ".mkv": "video/x-matroska",
 }
+
+EBML_MAGIC = b"\x1a\x45\xdf\xa3"
+MKV_DOCTYPE = b"\x42\x82\x88matroska"
 
 def cv_upload_path(instance, filename):
     extension = Path(filename).suffix.lower()
@@ -57,3 +61,30 @@ def _is_mp4(upload):
     if box_size == 1:
         return len(header) >= 24 and 24 <= int.from_bytes(header[8:16], "big") <= upload.size
     return 16 <= box_size <= upload.size
+
+
+def _is_mkv(upload):
+    header = upload.read(128)
+    upload.seek(0)
+
+    if len(header) < 6 or header[:4] != EBML_MAGIC:
+        return False
+
+    first = header[4]
+    length, mask = 1, 0x80
+    while length <= 8 and not (first & mask):
+        mask >>= 1
+        length += 1
+    if length > 8 or len(header) < 4 + length:
+        return False
+
+    size = first & (mask - 1)
+    for byte in header[5:4 + length]:
+        size = (size << 8) | byte
+
+    data_start = 4 + length
+    data_end = data_start + size
+    if not (0 < size <= 1024 and data_end <= upload.size):
+        return False
+
+    return MKV_DOCTYPE in header[data_start:data_end]
